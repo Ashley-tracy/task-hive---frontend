@@ -1,3 +1,4 @@
+ chore/add-readme
 # TaskHive Backend
 
 FastAPI backend for Group 6's TaskHive — a personal task manager.
@@ -22,3 +23,23 @@ FastAPI · SQLAlchemy · PostgreSQL · JWT · Google OAuth
 - Victor Wamalwa — Backend Lead
 - Waleed Abdi — DevOps + Auth + Testing
 - Morris Makau — Frontend Lead
+
+# TaskHive Frontend
+
+TaskHive is a React application built with JavaScript, Vite, and Tailwind CSS.
+
+## Development
+
+```sh
+npm install
+npm run dev
+```
+
+## Checks
+
+```sh
+npm run lint
+npm run test:coverage
+npm run build
+```
+main
