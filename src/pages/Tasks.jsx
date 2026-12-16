@@ -27,8 +27,24 @@ export default function Tasks() {
   },[search,status,priority]);
 
   useEffect(() => {
-    loadTasks();
-  },[loadTasks]);
+    const fetchTasks = async () => {
+    setLoading(true);
+    setError("");
+    try{
+      const data =await mockGetTasks({search,status,priority});
+      setTasks(data);
+    }catch (err) {
+      setError(err.massage);
+    }finally {
+      setLoading(false);
+    }
+  };
+
+  fetchTasks();
+  return()=>{
+
+  };
+  },[search,status,priority]);
 
   async function handleDelete(id) {
     if (!window.confirm("Delete this task?")) return;
