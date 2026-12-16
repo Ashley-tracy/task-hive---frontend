@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { mockRegister } from "../api/mockAuth";
+import { register } from "../api/auth";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await mockRegister({ name, email, password });
+      await register({ name, email, password });
       navigate("/login");
     } catch (err) {
       setError(err.message);
@@ -50,7 +50,7 @@ export default function Register() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Jane Doe"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-yellow-400"
+              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
             />
           </div>
 
@@ -62,7 +62,7 @@ export default function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-yellow-400"
+              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
             />
           </div>
 
@@ -75,7 +75,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-yellow-400"
+              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
             />
           </div>
 
@@ -90,7 +90,7 @@ export default function Register() {
 
         <p className="text-center text-slate-400 mt-6 text-sm">
           Already have an account?{" "}
-          <Link to="/login" className="text-yellow-400 hover:underline font-medium">
+          <Link to="/login" className="text-emerald-400 hover:underline font-medium">
             Login
           </Link>
         </p>

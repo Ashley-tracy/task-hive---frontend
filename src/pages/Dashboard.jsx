@@ -17,7 +17,7 @@ export default function Dashboard() {
           Dashboard
         </h1>
         <p className="text-slate-400 mt-2">
-          Welcome, <span className="text-yellow-400">{user.name || "User"}</span>!
+          Welcome, <span className="text-emerald-400">{user.name || "User"}</span>!
         </p>
 
         <button

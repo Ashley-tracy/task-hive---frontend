@@ -1,18 +1,26 @@
-# TaskHive Frontend
+# Task Hive — Frontend
 
-TaskHive is a React application built with JavaScript, Vite, and Tailwind CSS.
+Frontend application for Task Hive built with React, Vite, React Router, and Tailwind CSS.
 
-## Development
+## Overview
+- User authentication (login, register, mock social login)
+- Protected routes using token stored in `localStorage`
+- Task list with search and status/priority filters
+- Create and edit task form with validation and feedback
+- Delete task action
+- Responsive layout for mobile, tablet, and desktop
+- Purple, emerald green, and dark slate color palette
 
-```sh
+## Tech Stack
+- React 19
+- Vite
+- React Router v7
+- Tailwind CSS v4 (`@tailwindcss/vite`)
+- Vitest + React Testing Library
+- ESLint
+
+## Getting Started
+
+### Install dependencies
+```bash
 npm install
-npm run dev
-```
-
-## Checks
-
-```sh
-npm run lint
-npm run test:coverage
-npm run build
-```

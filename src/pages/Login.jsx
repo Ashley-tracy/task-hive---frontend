@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { mockLogin, mockSocialLogin } from "../api/mockAuth";
+import { login, socialLogin } from "../api/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,10 +15,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const data = await mockLogin({ email, password });
+      const data = await login({ email, password });
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/dashboard");
+      navigate("/tasks");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -30,10 +30,10 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const data = await mockSocialLogin("google");
+      const data = await socialLogin("google");
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/dashboard");
+      navigate("/tasks");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -66,7 +66,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-yellow-400"
+              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
             />
           </div>
 
@@ -78,7 +78,7 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-yellow-400"
+              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
             />
           </div>
 
@@ -101,14 +101,14 @@ export default function Login() {
           type="button"
           onClick={handleSocialLogin}
           disabled={loading}
-          className="w-full py-3 rounded-lg border border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-slate-900 font-semibold transition disabled:opacity-60"
+          className="w-full py-3 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-slate-900 font-semibold transition disabled:opacity-60"
         >
           Continue with Google (Mock)
         </button>
 
         <p className="text-center text-slate-400 mt-6 text-sm">
           Don&apos;t have an account?{" "}
-          <Link to="/register" className="text-yellow-400 hover:underline font-medium">
+          <Link to="/register" className="text-emerald-400 hover:underline font-medium">
             Register
           </Link>
         </p>

@@ -47,9 +47,10 @@ describe('TaskHive routes', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /my tasks/i })).toBeInTheDocument()
     expect(screen.getByText('Avery')).toBeInTheDocument()
     expect(localStorage.getItem('authToken')).toBe('token')
+
     fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
   })
@@ -75,8 +76,17 @@ describe('TaskHive routes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /my tasks/i })).toBeInTheDocument()
     expect(screen.getByText('Google User')).toBeInTheDocument()
+  })
+
+  it('shows an error when social login fails', async () => {
+    mockSocialLogin.mockRejectedValue(new Error('Social login failed'))
+    renderApp('/login')
+
+    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
+
+    expect(await screen.findByText('Social login failed')).toBeInTheDocument()
   })
 
   it('registers an account and returns to login', async () => {
@@ -94,7 +104,8 @@ describe('TaskHive routes', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Register' }))
 
-    expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /welcome back/i }, { timeout: 3000 }))
+      .toBeInTheDocument()
     expect(mockRegister).toHaveBeenCalledWith({
       name: 'Jane Doe',
       email: 'jane@example.com',

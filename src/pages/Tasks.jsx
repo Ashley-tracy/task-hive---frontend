@@ -1,0 +1,192 @@
+import { useEffect, useState, useCallback } from "react";
+import { Link, useLocation } from "react-router-dom";
+import Navbar from "../components/Navbar";
+import { getTasks, deleteTask } from "../api/tasks";
+
+export default function Tasks() {
+  const location = useLocation();
+  const [tasks, setTasks] = useState([]);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [priority, setPriority] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState(location.state?.message || "");
+  const [error, setError] = useState("");
+
+  const loadTasks = useCallback(async() =>{
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getTasks({ search, status, priority });
+      setTasks(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  },[search,status,priority]);
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+    setLoading(true);
+    setError("");
+    try{
+      const data =await getTasks({search,status,priority});
+      setTasks(data);
+    }catch (err) {
+      setError(err.message);
+    }finally {
+      setLoading(false);
+    }
+  };
+
+  fetchTasks();
+  return()=>{
+
+  };
+  },[search,status,priority]);
+
+  async function handleDelete(id) {
+    if (!window.confirm("Delete this task?")) return;
+    try {
+      await deleteTask(id);
+      setMessage("Task deleted successfully");
+      loadTasks();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const priorityColor = {
+    high: "bg-red-900/40 text-red-200 border-red-500",
+    medium: "bg-amber-900/40 text-amber-300 border-amber-500",
+    low: "bg-green-900/40 text-green-200 border-green-500",
+  };
+
+  const statusColor = {
+    todo: "bg-slate-700 text-slate-100",
+    in_progress: "bg-purple-700 text-slate-100",
+    done: "bg-green-800 text-slate-100",
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900">
+      <Navbar />
+
+      <div className="max-w-5xl mx-auto p-4 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
+            My Tasks
+          </h1>
+          <Link
+            to="/tasks/new"
+            className="bg-purple-700 hover:bg-purple-600 text-slate-100 px-4 py-2 rounded-lg font-semibold text-center"
+          >
+            + Create Task
+          </Link>
+        </div>
+
+        {message && (
+          <div className="mb-4 p-3 rounded-lg bg-green-900/40 border border-green-500 text-green-200 text-sm">
+            {message}
+          </div>
+        )}
+        {error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-900/40 border border-red-500 text-red-200 text-sm">
+            {error}
+          </div>
+        )}
+
+        <div className="bg-slate-800 p-4 rounded-xl border border-purple-700 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            type="text"
+            placeholder="Search title or description..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+          >
+            <option value="">All Statuses</option>
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value)}
+            className="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+          >
+            <option value="">All Priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        {loading ? (
+          <p className="text-slate-400">Loading tasks...</p>
+        ) : tasks.length === 0 ? (
+          <p className="text-slate-400">No tasks found.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                className="bg-slate-800 rounded-xl p-5 border border-purple-700 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="text-lg font-bold text-slate-100">
+                      {task.title}
+                    </h2>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full capitalize ${
+                        statusColor[task.status] || statusColor.todo
+                      }`}
+                    >
+                      {task.status.replace("_", " ")}
+                    </span>
+                  </div>
+                  <p className="text-slate-400 text-sm mt-2">
+                    {task.description || "No description"}
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-3 text-xs">
+                    <span
+                      className={`px-2 py-1 rounded border capitalize ${
+                        priorityColor[task.priority] || priorityColor.medium
+                      }`}
+                    >
+                      {task.priority} priority
+                    </span>
+                    <span className="px-2 py-1 rounded bg-slate-900 text-slate-300 border border-slate-600">
+                      Due: {task.due_date || "N/A"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 mt-4">
+                  <Link
+                    to={`/tasks/${task.id}/edit`}
+                    className="flex-1 text-center py-2 rounded-lg bg-emerald-400 text-slate-900 font-semibold hover:bg-emerald-300"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    onClick={() => handleDelete(task.id)}
+                    className="flex-1 py-2 rounded-lg border border-red-500 text-red-200 hover:bg-red-900/40 font-semibold"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
