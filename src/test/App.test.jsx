@@ -47,9 +47,10 @@ describe('TaskHive routes', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /my tasks/i })).toBeInTheDocument()
     expect(screen.getByText('Avery')).toBeInTheDocument()
     expect(localStorage.getItem('authToken')).toBe('token')
+
     fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
     expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
   })
@@ -75,7 +76,7 @@ describe('TaskHive routes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
 
-    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /my tasks/i })).toBeInTheDocument()
     expect(screen.getByText('Google User')).toBeInTheDocument()
   })
 
