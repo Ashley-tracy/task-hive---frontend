@@ -80,6 +80,15 @@ describe('TaskHive routes', () => {
     expect(screen.getByText('Google User')).toBeInTheDocument()
   })
 
+  it('shows an error when social login fails', async () => {
+    mockSocialLogin.mockRejectedValue(new Error('Social login failed'))
+    renderApp('/login')
+
+    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
+
+    expect(await screen.findByText('Social login failed')).toBeInTheDocument()
+  })
+
   it('registers an account and returns to login', async () => {
     mockRegister.mockResolvedValue({ token: 'new-token', user: { name: 'Jane Doe' } })
     renderApp('/register')

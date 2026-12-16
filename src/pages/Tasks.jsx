@@ -34,7 +34,7 @@ export default function Tasks() {
       const data =await getTasks({search,status,priority});
       setTasks(data);
     }catch (err) {
-      setError(err.massage);
+      setError(err.message);
     }finally {
       setLoading(false);
     }
