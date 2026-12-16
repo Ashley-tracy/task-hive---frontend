@@ -18,7 +18,7 @@ export default function Login() {
       const data = await mockLogin({ email, password });
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/dashboard");
+      navigate("/tasks");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -33,7 +33,7 @@ export default function Login() {
       const data = await mockSocialLogin("google");
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/dashboard");
+      navigate("/tasks");
     } catch (err) {
       setError(err.message);
     } finally {
