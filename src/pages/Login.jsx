@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { mockLogin, mockSocialLogin } from "../api/mockAuth";
+import { login, socialLogin } from "../api/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const data = await mockLogin({ email, password });
+      const data = await login({ email, password });
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
       navigate("/tasks");
@@ -30,7 +30,7 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      const data = await mockSocialLogin("google");
+      const data = await socialLogin("google");
       localStorage.setItem("authToken", data.token);
       localStorage.setItem("authUser", JSON.stringify(data.user));
       navigate("/tasks");

@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { mockGetTasks, mockDeleteTask } from "../api/mockTasks";
+import { getTasks, deleteTask } from "../api/tasks";
 
 export default function Tasks() {
   const location = useLocation();
@@ -17,7 +17,7 @@ export default function Tasks() {
     setLoading(true);
     setError("");
     try {
-      const data = await mockGetTasks({ search, status, priority });
+      const data = await getTasks({ search, status, priority });
       setTasks(data);
     } catch (err) {
       setError(err.message);
@@ -31,7 +31,7 @@ export default function Tasks() {
     setLoading(true);
     setError("");
     try{
-      const data =await mockGetTasks({search,status,priority});
+      const data =await getTasks({search,status,priority});
       setTasks(data);
     }catch (err) {
       setError(err.massage);
@@ -49,7 +49,7 @@ export default function Tasks() {
   async function handleDelete(id) {
     if (!window.confirm("Delete this task?")) return;
     try {
-      await mockDeleteTask(id);
+      await deleteTask(id);
       setMessage("Task deleted successfully");
       loadTasks();
     } catch (err) {

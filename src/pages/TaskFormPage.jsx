@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import {
-  mockCreateTask,
-  mockUpdateTask,
-  mockGetTaskById,
-} from "../api/mockTasks";
+import { createTask, updateTask, getTaskById} from "../api/tasks";
 
 export default function TaskFormPage() {
   const { id } = useParams();
@@ -25,7 +21,7 @@ export default function TaskFormPage() {
 
   useEffect(() => {
     if (isEdit) {
-      mockGetTaskById(id)
+      getTaskById(id)
         .then((task) => setForm(task))
         .catch((err) => setError(err.message));
     }
@@ -48,10 +44,10 @@ export default function TaskFormPage() {
     setLoading(true);
     try {
       if (isEdit) {
-        await mockUpdateTask(id, form);
+        await updateTask(id, form);
         setSuccess("Task updated successfully!");
       } else {
-        await mockCreateTask(form);
+        await createTask(form);
         setSuccess("Task created successfully!");
       }
       setTimeout(() => {

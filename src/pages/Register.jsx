@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { mockRegister } from "../api/mockAuth";
+import { register } from "../api/auth";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      await mockRegister({ name, email, password });
+      await register({ name, email, password });
       navigate("/login");
     } catch (err) {
       setError(err.message);
