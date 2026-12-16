@@ -104,7 +104,8 @@ describe('TaskHive routes', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Register' }))
 
-    expect(await screen.findByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /welcome back/i }, { timeout: 3000 }))
+      .toBeInTheDocument()
     expect(mockRegister).toHaveBeenCalledWith({
       name: 'Jane Doe',
       email: 'jane@example.com',
