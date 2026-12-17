@@ -94,4 +94,43 @@ describe("Tasks page", () => {
     fireEvent.click(screen.getByRole("button", { name: /delete/i }));
     await waitFor(() => expect(window.confirm).toHaveBeenCalled());
   });
+
+  it("updates task when edit form submitted", async () => {
+    mockFetch([
+      [{ url: "/tasks/1", method: "PUT" }, { ok: true, status: 200, json: async () => ({ id: 1, title: "Updated" }) }],
+      [{ url: "/tasks" }, {
+        ok: true, status: 200,
+        json: async () => [{ id: 1, title: "Buy milk", description: "Whole milk", status: "active", priority: "high" }],
+      }],
+    ]);
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByText("Buy milk")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /edit/i }));
+
+    // Change title inside modal
+    const modal = document.querySelector(".fixed.inset-0");
+    const modalTextboxes = within(modal).getAllByRole("textbox");
+    fireEvent.change(modalTextboxes[0], { target: { value: "Updated" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => {
+      const putCalls = global.fetch.mock.calls.filter(([, opts]) => opts?.method === "PUT");
+      expect(putCalls.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("filters tasks by status when select changed", async () => {
+    mockFetch([
+      [{ url: "/tasks" }, { ok: true, status: 200, json: async () => [] }],
+    ]);
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByText("Tasks")).toBeInTheDocument());
+    const selects = screen.getAllByRole("combobox");
+    fireEvent.change(selects[0], { target: { value: "completed" } });
+    await waitFor(() => {
+      const filteredCalls = global.fetch.mock.calls.filter(([url]) => url.includes("status=completed"));
+      expect(filteredCalls.length).toBeGreaterThan(0);
+    });
+  });
 });

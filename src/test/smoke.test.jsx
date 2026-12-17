@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "../contexts/AuthContext";
@@ -16,6 +16,11 @@ function renderWithProviders(ui) {
 }
 
 describe("Login page", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    global.fetch = vi.fn();
+  });
+
   it("renders the welcome heading", () => {
     renderWithProviders(<Login />);
     expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
@@ -30,5 +35,57 @@ describe("Login page", () => {
   it("renders the sign in button", () => {
     renderWithProviders(<Login />);
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
+  });
+
+  it("submits form and calls /auth/login", async () => {
+    global.fetch = vi.fn((url) => {
+      if (url.includes("/auth/login")) {
+        return Promise.resolve({
+          ok: true, status: 200,
+          json: async () => ({ access_token: "tok", token_type: "bearer" }),
+        });
+      }
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+    });
+
+    renderWithProviders(<Login />);
+    fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), { target: { value: "a@b.com" } });
+    fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), { target: { value: "pw" } });
+    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() => {
+      const loginCalls = global.fetch.mock.calls.filter(([url]) => url.includes("/auth/login"));
+      expect(loginCalls.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("shows error when login fails", async () => {
+    global.fetch = vi.fn(() => Promise.resolve({
+      ok: false, status: 401,
+      json: async () => ({ detail: "Invalid email or password" }),
+    }));
+
+    renderWithProviders(<Login />);
+    fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), { target: { value: "bad@b.com" } });
+    fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/invalid email or password/i)).toBeInTheDocument()
+    );
+  });
+
+  it("handles loading state during submit", async () => {
+    let resolveFetch;
+    global.fetch = vi.fn(() => new Promise((r) => { resolveFetch = r; }));
+
+    renderWithProviders(<Login />);
+    fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), { target: { value: "a@b.com" } });
+    fireEvent.change(screen.getByPlaceholderText(/Enter your password/i), { target: { value: "pw" } });
+    fireEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() => expect(screen.getByText(/signing in/i)).toBeInTheDocument());
+    resolveFetch({ ok: false, status: 401, json: async () => ({ detail: "bad" }) });
+    await waitFor(() => expect(screen.getByText(/bad/i)).toBeInTheDocument());
   });
 });
