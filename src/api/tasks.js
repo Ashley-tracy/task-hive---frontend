@@ -22,6 +22,13 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
 
+  if (res.status === 401) {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("authUser");
+    window.location.href = "/login";
+    throw new Error("Session expired. Please log in again.");
+  }
+
   if (!res.ok) {
     throw new Error(data.detail || data.message || "Request failed");
   }
@@ -38,7 +45,9 @@ export async function getTasks(filters = {}) {
   if (filters.priority) params.set("priority", filters.priority);
 
   const query = params.toString();
-  return request(`/tasks${query ? `?${query}` : ""}`);
+  const res = await request(`/tasks${query ? `?${query}` : ""}`);
+
+  return Array.isArray(res) ? res : res.tasks || res.items || [];
 }
 
 export async function getTaskById(id) {
@@ -48,6 +57,7 @@ export async function getTaskById(id) {
 
 export async function createTask(data) {
   if (!API_URL) return mockCreateTask(data);
+
   return request("/tasks", {
     method: "POST",
     body: JSON.stringify(data),
@@ -56,14 +66,24 @@ export async function createTask(data) {
 
 export async function updateTask(id, data) {
   if (!API_URL) return mockUpdateTask(id, data);
+
+  const payload = {
+    title: data.title,
+    description: data.description,
+    due_date: data.due_date,
+    priority: data.priority,
+    status: data.status,
+  };
+
   return request(`/tasks/${id}`, {
     method: "PUT",
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
 }
 
 export async function deleteTask(id) {
   if (!API_URL) return mockDeleteTask(id);
+
   return request(`/tasks/${id}`, {
     method: "DELETE",
   });
