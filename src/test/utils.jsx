@@ -3,8 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "../contexts/AuthContext";
 
-export function renderWithProviders(ui, { route = "/" } = {}) {
-  window.history.pushState({}, "", route);
+export function renderWithProviders(ui) {
   return render(
     <GoogleOAuthProvider clientId="test-client-id">
       <BrowserRouter>
