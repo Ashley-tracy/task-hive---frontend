@@ -133,4 +133,51 @@ describe("Tasks page", () => {
       expect(filteredCalls.length).toBeGreaterThan(0);
     });
   });
+
+  it("changes task priority and status in edit modal", async () => {
+    mockFetch([
+      [{ url: "/tasks/1", method: "PUT" }, { ok: true, status: 200, json: async () => ({ id: 1 }) }],
+      [{ url: "/tasks" }, {
+        ok: true, status: 200,
+        json: async () => [{ id: 1, title: "Task", description: null, status: "active", priority: "low" }],
+      }],
+    ]);
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByText("Task")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /edit/i }));
+
+    const modal = document.querySelector(".fixed.inset-0");
+    const selects = within(modal).getAllByRole("combobox");
+    fireEvent.change(selects[0], { target: { value: "completed" } });
+    fireEvent.change(selects[1], { target: { value: "high" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => {
+      const putCalls = global.fetch.mock.calls.filter(([, opts]) => opts?.method === "PUT");
+      expect(putCalls.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("shows error message when create fails", async () => {
+    mockFetch([
+      [{ url: "/tasks", method: "POST" }, { ok: false, status: 400, json: async () => ({ detail: "Title required" }) }],
+      [{ url: "/tasks" }, { ok: true, status: 200, json: async () => [] }],
+    ]);
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByText("Tasks")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /new task/i }));
+    const modal = document.querySelector(".fixed.inset-0");
+    const inputs = within(modal).getAllByRole("textbox");
+    fireEvent.change(inputs[0], { target: { value: "x" } });
+    fireEvent.click(screen.getByRole("button", { name: /create task/i }));
+    await waitFor(() => expect(screen.getByText(/title required/i)).toBeInTheDocument());
+  });
+
+  it("shows empty message when no tasks exist", async () => {
+    mockFetch([
+      [{ url: "/tasks" }, { ok: true, status: 200, json: async () => [] }],
+    ]);
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByText(/no tasks found/i)).toBeInTheDocument());
+  });
 });
