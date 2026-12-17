@@ -65,7 +65,7 @@ describe("App routing", () => {
 
     window.history.pushState({}, "", "/dashboard");
     renderApp();
-    await waitFor(() => expect(screen.getByText("Dashboard")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText(/task overview/i)).toBeInTheDocument());
   });
 
@@ -80,7 +80,7 @@ describe("App routing", () => {
 
     window.history.pushState({}, "", "/tasks");
     renderApp();
-    await waitFor(() => expect(screen.getByText("Tasks")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Tasks" })).toBeInTheDocument());
   });
 
   it("redirects root to login when unauthenticated", async () => {
