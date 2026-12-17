@@ -185,7 +185,7 @@ export default function Tasks() {
         </div>
       ) : tasks.length === 0 ? (
         <div className="bg-slate-800 border border-slate-600 rounded-xl p-8 text-center">
-          <p className="text-slate-400">No tasks yet</p>
+          <p className="text-slate-400">No tasks found.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
