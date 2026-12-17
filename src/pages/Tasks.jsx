@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { getTasks, deleteTask } from "../api/tasks";
+import { getTasks, deleteTask, updateTask } from "../api/tasks";
 
 export default function Tasks() {
   const location = useLocation();
@@ -13,7 +13,7 @@ export default function Tasks() {
   const [message, setMessage] = useState(location.state?.message || "");
   const [error, setError] = useState("");
 
-  const loadTasks = useCallback(async() =>{
+  const loadTasks = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -24,34 +24,40 @@ export default function Tasks() {
     } finally {
       setLoading(false);
     }
-  },[search,status,priority]);
+  }, [search, status, priority]);
 
   useEffect(() => {
-    const fetchTasks = async () => {
-    setLoading(true);
-    setError("");
-    try{
-      const data =await getTasks({search,status,priority});
-      setTasks(data);
-    }catch (err) {
-      setError(err.message);
-    }finally {
-      setLoading(false);
-    }
-  };
-
-  fetchTasks();
-  return()=>{
-
-  };
-  },[search,status,priority]);
+  const timer = setTimeout(() => {
+    loadTasks();
+  }, 0);
+  return () => clearTimeout(timer);
+}, [loadTasks]);
 
   async function handleDelete(id) {
     if (!window.confirm("Delete this task?")) return;
+    setMessage("");
+    setError("");
     try {
       await deleteTask(id);
       setMessage("Task deleted successfully");
-      loadTasks();
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleToggle(task) {
+    setMessage("");
+    setError("");
+    const nextStatus = task.status === "done" ? "todo" : "done";
+    try {
+      await updateTask(task.id, { ...task, status: nextStatus });
+      setMessage(
+        nextStatus === "done"
+          ? `Marked "${task.title}" as done`
+          : `Reopened "${task.title}"`
+      );
+      await loadTasks();
     } catch (err) {
       setError(err.message);
     }
@@ -59,7 +65,7 @@ export default function Tasks() {
 
   const priorityColor = {
     high: "bg-red-900/40 text-red-200 border-red-500",
-    medium: "bg-amber-900/40 text-amber-300 border-amber-500",
+    medium: "bg-yellow-900/40 text-yellow-300 border-yellow-500",
     low: "bg-green-900/40 text-green-200 border-green-500",
   };
 
@@ -67,6 +73,13 @@ export default function Tasks() {
     todo: "bg-slate-700 text-slate-100",
     in_progress: "bg-purple-700 text-slate-100",
     done: "bg-green-800 text-slate-100",
+  };
+
+  const counts = {
+    total: tasks.length,
+    todo: tasks.filter((t) => t.status === "todo").length,
+    in_progress: tasks.filter((t) => t.status === "in_progress").length,
+    done: tasks.filter((t) => t.status === "done").length,
   };
 
   return (
@@ -86,14 +99,57 @@ export default function Tasks() {
           </Link>
         </div>
 
+        
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+          <div className="bg-slate-800 border border-purple-700 rounded-lg p-3">
+            <p className="text-slate-400 text-xs">Total</p>
+            <p className="text-slate-100 font-bold text-lg">{counts.total}</p>
+          </div>
+          <div className="bg-slate-800 border border-slate-600 rounded-lg p-3">
+            <p className="text-slate-400 text-xs">Todo</p>
+            <p className="text-slate-100 font-bold text-lg">{counts.todo}</p>
+          </div>
+          <div className="bg-slate-800 border border-emerald-500 rounded-lg p-3">
+            <p className="text-slate-400 text-xs">In Progress</p>
+            <p className="text-slate-100 font-bold text-lg">
+              {counts.in_progress}
+            </p>
+          </div>
+          <div className="bg-slate-800 border border-purple-600 rounded-lg p-3">
+            <p className="text-slate-400 text-xs">Done</p>
+            <p className="text-slate-100 font-bold text-lg">{counts.done}</p>
+          </div>
+        </div>
+
         {message && (
-          <div className="mb-4 p-3 rounded-lg bg-green-900/40 border border-green-500 text-green-200 text-sm">
-            {message}
+          <div
+            role="status"
+            className="mb-4 p-3 rounded-lg bg-green-900/40 border border-green-500 text-green-200 text-sm flex items-center justify-between gap-3"
+          >
+            <span>{message}</span>
+            <button
+              type="button"
+              onClick={() => setMessage("")}
+              className="text-green-200 hover:text-white text-xs font-semibold"
+            >
+              Dismiss
+            </button>
           </div>
         )}
+
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-900/40 border border-red-500 text-red-200 text-sm">
-            {error}
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded-lg bg-red-900/40 border border-red-500 text-red-200 text-sm flex items-center justify-between gap-3"
+          >
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={loadTasks}
+              className="px-3 py-1 rounded bg-purple-700 hover:bg-purple-600 text-slate-100 text-xs font-semibold"
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -111,7 +167,7 @@ export default function Tasks() {
             className="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
           >
             <option value="">All Statuses</option>
-            <option value="todo">To Do</option>
+            <option value="todo">Todo</option>
             <option value="in_progress">In Progress</option>
             <option value="done">Done</option>
           </select>
@@ -128,9 +184,14 @@ export default function Tasks() {
         </div>
 
         {loading ? (
-          <p className="text-slate-400">Loading tasks...</p>
+          <div className="flex flex-col items-center justify-center py-10 gap-3">
+            <div className="w-8 h-8 border-4 border-slate-600 border-t-emerald-400 rounded-full animate-spin" />
+            <p className="text-slate-400 text-sm">Loading tasks...</p>
+          </div>
         ) : tasks.length === 0 ? (
-          <p className="text-slate-400">No tasks found.</p>
+          <div className="bg-slate-800 border border-slate-600 rounded-xl p-8 text-center">
+            <p className="text-slate-400">No tasks yet</p>
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {tasks.map((task) => (
@@ -144,16 +205,18 @@ export default function Tasks() {
                       {task.title}
                     </h2>
                     <span
-                      className={`text-xs px-2 py-1 rounded-full capitalize ${
+                      className={`text-xs px-2 py-1 rounded-full capitalize shrink-0 ${
                         statusColor[task.status] || statusColor.todo
                       }`}
                     >
                       {task.status.replace("_", " ")}
                     </span>
                   </div>
-                  <p className="text-slate-400 text-sm mt-2">
+
+                  <p className="text-slate-400 text-sm mt-2 break-words">
                     {task.description || "No description"}
                   </p>
+
                   <div className="flex flex-wrap gap-2 mt-3 text-xs">
                     <span
                       className={`px-2 py-1 rounded border capitalize ${
@@ -166,6 +229,19 @@ export default function Tasks() {
                       Due: {task.due_date || "N/A"}
                     </span>
                   </div>
+
+                  <label className="flex items-center gap-2 text-xs text-slate-300 mt-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={task.status === "done"}
+                      onChange={() => handleToggle(task)}
+                      aria-label={`Mark ${task.title} as ${
+                        task.status === "done" ? "todo" : "done"
+                      }`}
+                      className="accent-emerald-400"
+                    />
+                    Mark completed
+                  </label>
                 </div>
 
                 <div className="flex gap-2 mt-4">
@@ -176,6 +252,7 @@ export default function Tasks() {
                     Edit
                   </Link>
                   <button
+                    type="button"
                     onClick={() => handleDelete(task.id)}
                     className="flex-1 py-2 rounded-lg border border-red-500 text-red-200 hover:bg-red-900/40 font-semibold"
                   >
