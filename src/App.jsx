@@ -4,6 +4,7 @@ import Register from "./pages/Register";
 import Tasks from "./pages/Tasks";
 import TaskFormPage from "./pages/TaskFormPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Layout from "./components/Layout";
 
 export default function App() {
   return (
@@ -11,31 +12,20 @@ export default function App() {
       <Route path="/" element={<Navigate to="/tasks" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-<Route path="/dashboard" element={<Navigate to="/tasks" replace/>} />
+      <Route path="/dashboard" element={<Navigate to="/tasks" replace />} />
+
       <Route
-        path="/tasks"
         element={
           <ProtectedRoute>
-            <Tasks />
+            <Layout />
           </ProtectedRoute>
         }
-      />
-      <Route
-        path="/tasks/new"
-        element={
-          <ProtectedRoute>
-            <TaskFormPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/tasks/:id/edit"
-        element={
-          <ProtectedRoute>
-            <TaskFormPage />
-          </ProtectedRoute>
-        }
-      />
+      >
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/tasks/new" element={<TaskFormPage />} />
+        <Route path="/tasks/:id/edit" element={<TaskFormPage />} />
+      </Route>
+
       <Route path="*" element={<Navigate to="/tasks" replace />} />
     </Routes>
   );

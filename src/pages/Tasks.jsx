@@ -83,21 +83,39 @@ export default function Tasks() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900">
-      <Navbar />
+    <div className="max-w-5xl mx-auto p-4 sm:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
+          My Tasks
+        </h1>
+        <Link
+          to="/tasks/new"
+          className="bg-purple-700 hover:bg-purple-600 text-slate-100 px-4 py-2 rounded-lg font-semibold text-center"
+        >
+          + Create Task
+        </Link>
+      </div>
 
-      <div className="max-w-5xl mx-auto p-4 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">
-            My Tasks
-          </h1>
-          <Link
-            to="/tasks/new"
-            className="bg-purple-700 hover:bg-purple-600 text-slate-100 px-4 py-2 rounded-lg font-semibold text-center"
-          >
-            + Create Task
-          </Link>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+        <div className="bg-slate-800 border border-purple-700 rounded-lg p-3">
+          <p className="text-slate-400 text-xs">Total</p>
+          <p className="text-slate-100 font-bold text-lg">{counts.total}</p>
         </div>
+        <div className="bg-slate-800 border border-slate-600 rounded-lg p-3">
+          <p className="text-slate-400 text-xs">Todo</p>
+          <p className="text-slate-100 font-bold text-lg">{counts.todo}</p>
+        </div>
+        <div className="bg-slate-800 border border-emerald-500 rounded-lg p-3">
+          <p className="text-slate-400 text-xs">In Progress</p>
+          <p className="text-slate-100 font-bold text-lg">
+            {counts.in_progress}
+          </p>
+        </div>
+        <div className="bg-slate-800 border border-purple-600 rounded-lg p-3">
+          <p className="text-slate-400 text-xs">Done</p>
+          <p className="text-slate-100 font-bold text-lg">{counts.done}</p>
+        </div>
+      </div>
 
         
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
@@ -176,12 +194,10 @@ export default function Tasks() {
             onChange={(e) => setPriority(e.target.value)}
             className="px-3 py-2 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
           >
-            <option value="">All Priorities</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+            Retry
+          </button>
         </div>
+      )}
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-10 gap-3">
@@ -244,10 +260,31 @@ export default function Tasks() {
                   </label>
                 </div>
 
-                <div className="flex gap-2 mt-4">
-                  <Link
-                    to={`/tasks/${task.id}/edit`}
-                    className="flex-1 text-center py-2 rounded-lg bg-emerald-400 text-slate-900 font-semibold hover:bg-emerald-300"
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-10 gap-3">
+          <div className="w-8 h-8 border-4 border-slate-600 border-t-emerald-400 rounded-full animate-spin" />
+          <p className="text-slate-400 text-sm">Loading tasks...</p>
+        </div>
+      ) : tasks.length === 0 ? (
+        <div className="bg-slate-800 border border-slate-600 rounded-xl p-8 text-center">
+          <p className="text-slate-400">No tasks yet</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {tasks.map((task) => (
+            <div
+              key={task.id}
+              className="bg-slate-800 rounded-xl p-5 border border-purple-700 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="text-lg font-bold text-slate-100">
+                    {task.title}
+                  </h2>
+                  <span
+                    className={`text-xs px-2 py-1 rounded-full capitalize shrink-0 ${
+                      statusColor[task.status] || statusColor.todo
+                    }`}
                   >
                     Edit
                   </Link>
@@ -256,14 +293,46 @@ export default function Tasks() {
                     onClick={() => handleDelete(task.id)}
                     className="flex-1 py-2 rounded-lg border border-red-500 text-red-200 hover:bg-red-900/40 font-semibold"
                   >
-                    Delete
-                  </button>
+                    {task.priority} priority
+                  </span>
+                  <span className="px-2 py-1 rounded bg-slate-900 text-slate-300 border border-slate-600">
+                    Due: {task.due_date || "N/A"}
+                  </span>
                 </div>
+
+                <label className="flex items-center gap-2 text-xs text-slate-300 mt-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={task.status === "done"}
+                    onChange={() => handleToggle(task)}
+                    aria-label={`Mark ${task.title} as ${
+                      task.status === "done" ? "todo" : "done"
+                    }`}
+                    className="accent-emerald-400"
+                  />
+                  Mark completed
+                </label>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+
+              <div className="flex gap-2 mt-4">
+                <Link
+                  to={`/tasks/${task.id}/edit`}
+                  className="flex-1 text-center py-2 rounded-lg bg-emerald-400 text-slate-900 font-semibold hover:bg-emerald-300"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(task.id)}
+                  className="flex-1 py-2 rounded-lg border border-red-500 text-red-200 hover:bg-red-900/40 font-semibold"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
