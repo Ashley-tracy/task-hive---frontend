@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, feat/frontend-rebuild]
   pull_request:
-    branches: [main, feat/frontend-rebuild]
+    branches: [main]
 
 jobs:
   test:
