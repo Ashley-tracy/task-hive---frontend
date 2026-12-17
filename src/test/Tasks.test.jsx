@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { renderWithProviders } from "./utils";
 import { Tasks } from "../pages/Tasks";
 
@@ -67,9 +67,14 @@ describe("Tasks page", () => {
     renderWithProviders(<Tasks />);
     await waitFor(() => expect(screen.getByText("Tasks")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /new task/i }));
-    const titleInputs = screen.getAllByRole("textbox");
-    fireEvent.change(titleInputs[titleInputs.length - 1], { target: { value: "New Task" } });
+
+    // Scope to the modal — find the first input inside it
+    const modal = document.querySelector(".fixed.inset-0");
+    const modalTextboxes = within(modal).getAllByRole("textbox");
+    fireEvent.change(modalTextboxes[0], { target: { value: "New Task" } });
+
     fireEvent.click(screen.getByRole("button", { name: /create task/i }));
+
     await waitFor(() => {
       const postCalls = global.fetch.mock.calls.filter(([, opts]) => opts?.method === "POST");
       expect(postCalls.length).toBeGreaterThan(0);
