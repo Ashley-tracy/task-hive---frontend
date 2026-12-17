@@ -1,19 +1,22 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from "../contexts/AuthContext";
 import { Login } from "../pages/Login";
 
 function renderWithProviders(ui) {
   return render(
-    <BrowserRouter>
-      <AuthProvider>{ui}</AuthProvider>
-    </BrowserRouter>
+    <GoogleOAuthProvider clientId="test-client-id">
+      <BrowserRouter>
+        <AuthProvider>{ui}</AuthProvider>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
   );
 }
 
 describe("Login page", () => {
-  it("renders welcome heading", () => {
+  it("renders the welcome heading", () => {
     renderWithProviders(<Login />);
     expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
   });
@@ -24,7 +27,7 @@ describe("Login page", () => {
     expect(screen.getByPlaceholderText(/Enter your password/i)).toBeInTheDocument();
   });
 
-  it("renders sign in button", () => {
+  it("renders the sign in button", () => {
     renderWithProviders(<Login />);
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
   });
