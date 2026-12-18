@@ -1,100 +1,95 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { register } from "../api/auth";
+import { authApi } from "../api/auth";
+import { useAuth } from "../contexts/AuthContext";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { PasswordField } from "../components/ui/PasswordField";
 
-export default function Register() {
-  const navigate = useNavigate();
+export function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      await register({ name, email, password });
-      navigate("/login");
+      const res = await authApi.register(name, email, password);
+      login(res.access_token);
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Registration failed");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4">
-      <div className="w-full max-w-md bg-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 border border-purple-700">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 text-center">
-          Create Account
-        </h1>
-        <p className="text-slate-400 text-center mt-2 mb-6 text-sm sm:text-base">
-          Join us today
-        </p>
-
-        {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-900/40 border border-red-500 text-red-200 text-sm">
-            {error}
-          </div>
-        )}
+    <div className="min-h-screen flex items-center justify-center bg-bg px-4">
+      <Card className="w-full max-w-md">
+        <h1 className="text-2xl font-bold text-text mb-1">Create an account</h1>
+        <p className="text-sm text-muted mb-6">Start organizing your tasks with Tasky</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-slate-100 text-sm mb-1">Full Name</label>
+            <label className="block text-sm font-medium text-text mb-1">Name</label>
             <input
               type="text"
-              required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Jane Doe"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+              placeholder="Your name"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              required
+              autoComplete="name"
             />
           </div>
 
           <div>
-            <label className="block text-slate-100 text-sm mb-1">Email</label>
+            <label className="block text-sm font-medium text-text mb-1">Email</label>
             <input
               type="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
-            />
-          </div>
-
-          <div>
-            <label className="block text-slate-100 text-sm mb-1">Password</label>
-            <input
-              type="password"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+              autoComplete="email"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-lg bg-purple-700 hover:bg-purple-600 text-slate-100 font-semibold transition disabled:opacity-60"
-          >
-            {loading ? "Creating account..." : "Register"}
-          </button>
+          <PasswordField
+            value={password}
+            onChange={setPassword}
+            label="Password"
+            placeholder="Create a strong password"
+            showStrength
+            autoComplete="new-password"
+          />
+
+          {error && (
+            <p className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" disabled={loading} className="w-full">
+            {loading ? "Creating account..." : "Create account"}
+          </Button>
         </form>
 
-        <p className="text-center text-slate-400 mt-6 text-sm">
+        <p className="text-sm text-muted text-center mt-6">
           Already have an account?{" "}
-          <Link to="/login" className="text-emerald-400 hover:underline font-medium">
-            Login
+          <Link to="/login" className="text-primary font-medium hover:underline">
+            Sign in
           </Link>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,118 +1,108 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { login, socialLogin } from "../api/auth";
+import { GoogleLogin } from "@react-oauth/google";
+import { authApi } from "../api/auth";
+import { useAuth } from "../contexts/AuthContext";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { PasswordField } from "../components/ui/PasswordField";
 
-export default function Login() {
-  const navigate = useNavigate();
+export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
-      const data = await login({ email, password });
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/tasks");
+      const res = await authApi.login(email, password);
+      login(res.access_token);
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Login failed");
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleSocialLogin() {
+  async function handleGoogleSuccess(credentialResponse) {
     setError("");
     setLoading(true);
     try {
-      const data = await socialLogin("google");
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("authUser", JSON.stringify(data.user));
-      navigate("/tasks");
+      const res = await authApi.google(credentialResponse.credential);
+      login(res.access_token);
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Google sign-in failed");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4">
-      <div className="w-full max-w-md bg-slate-800 rounded-xl shadow-2xl p-6 sm:p-8 border border-purple-700">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 text-center">
-          Welcome Back
-        </h1>
-        <p className="text-slate-400 text-center mt-2 mb-6 text-sm sm:text-base">
-          Sign in to continue
-        </p>
-
-        {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-900/40 border border-red-500 text-red-200 text-sm">
-            {error}
-          </div>
-        )}
+    <div className="min-h-screen flex items-center justify-center bg-bg px-4">
+      <Card className="w-full max-w-md">
+        <h1 className="text-2xl font-bold text-text mb-1">Welcome back</h1>
+        <p className="text-sm text-muted mb-6">Sign in to your Tasky account</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-slate-100 text-sm mb-1">Email</label>
+            <label className="block text-sm font-medium text-text mb-1">Email</label>
             <input
               type="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
-            />
-          </div>
-
-          <div>
-            <label className="block text-slate-100 text-sm mb-1">Password</label>
-            <input
-              type="password"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 text-slate-100 border border-slate-600 focus:outline-none focus:border-emerald-400"
+              autoComplete="email"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-lg bg-purple-700 hover:bg-purple-600 text-slate-100 font-semibold transition disabled:opacity-60"
-          >
-            {loading ? "Signing in..." : "Sign In"}
-          </button>
+          <PasswordField
+            value={password}
+            onChange={setPassword}
+            label="Password"
+            placeholder="Enter your password"
+            autoComplete="current-password"
+          />
+
+          {error && (
+            <p className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" disabled={loading} className="w-full">
+            {loading ? "Signing in..." : "Sign in"}
+          </Button>
         </form>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-600" />
-          <span className="text-slate-400 text-xs">OR</span>
-          <div className="h-px flex-1 bg-slate-600" />
+          <div className="flex-1 h-px bg-border" />
+          <span className="text-xs text-muted">or continue with</span>
+          <div className="flex-1 h-px bg-border" />
         </div>
 
-        <button
-          type="button"
-          onClick={handleSocialLogin}
-          disabled={loading}
-          className="w-full py-3 rounded-lg border border-emerald-400 text-emerald-400 hover:bg-emerald-400 hover:text-slate-900 font-semibold transition disabled:opacity-60"
-        >
-          Continue with Google (Mock)
-        </button>
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => setError("Google sign-in failed")}
+          />
+        </div>
 
-        <p className="text-center text-slate-400 mt-6 text-sm">
-          Don&apos;t have an account?{" "}
-          <Link to="/register" className="text-emerald-400 hover:underline font-medium">
+        <p className="text-sm text-muted text-center mt-6">
+          Don't have an account?{" "}
+          <Link to="/register" className="text-primary font-medium hover:underline">
             Register
           </Link>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -1,44 +1,69 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import { renderWithProviders } from "./utils";
+import { Dashboard } from "../pages/Dashboard";
 
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
-import Dashboard from '../pages/Dashboard.jsx'
-
-function renderDashboard() {
-  return render(
-    <MemoryRouter initialEntries={['/dashboard']}>
-      <Routes>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/login" element={<div>Login page</div>} />
-      </Routes>
-    </MemoryRouter>
-  )
+function makeToken(payload) {
+  return `h.${btoa(JSON.stringify(payload))}.s`;
 }
 
-describe('Dashboard page', () => {
+describe("Dashboard", () => {
   beforeEach(() => {
-    localStorage.clear()
-  })
+    localStorage.clear();
+  });
 
-  it('shows the user name from localStorage and logs out', () => {
-    localStorage.setItem('authToken', 'token')
-    localStorage.setItem('authUser', JSON.stringify({ name: 'Avery' }))
+  it("renders heading and stat cards", async () => {
+    localStorage.setItem("token", makeToken({ sub: "1" }));
+    global.fetch = vi.fn((url) => {
+      if (url.endsWith("/tasks/stats")) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ total: 5, active: 3, completed: 2 }) });
+      }
+      if (url.endsWith("/tasks")) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => [] });
+      }
+      // /users/me → 404 to trigger JWT fallback
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+    });
 
-    renderDashboard()
+    renderWithProviders(<Dashboard />);
+    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("5")).toBeInTheDocument());
+    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+  });
 
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
-    expect(screen.getByText('Avery')).toBeInTheDocument()
+  it("shows recent tasks when present", async () => {
+    localStorage.setItem("token", makeToken({ sub: "1" }));
+    global.fetch = vi.fn((url) => {
+      if (url.endsWith("/tasks/stats")) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ total: 1, active: 1, completed: 0 }) });
+      }
+      if (url.endsWith("/tasks")) {
+        return Promise.resolve({
+          ok: true, status: 200,
+          json: async () => [{ id: 1, title: "Buy milk", status: "active", priority: "high" }],
+        });
+      }
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+    });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Logout' }))
+    renderWithProviders(<Dashboard />);
+    await waitFor(() => expect(screen.getByText("Buy milk")).toBeInTheDocument());
+  });
 
-    expect(localStorage.getItem('authToken')).toBeNull()
-    expect(localStorage.getItem('authUser')).toBeNull()
-    expect(screen.getByText('Login page')).toBeInTheDocument()
-  })
+  it("shows empty message when no tasks", async () => {
+    localStorage.setItem("token", makeToken({ sub: "1" }));
+    global.fetch = vi.fn((url) => {
+      if (url.endsWith("/tasks/stats")) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({ total: 0, active: 0, completed: 0 }) });
+      }
+      if (url.endsWith("/tasks")) {
+        return Promise.resolve({ ok: true, status: 200, json: async () => [] });
+      }
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+    });
 
-  it('falls back to User when authUser is missing', () => {
-    renderDashboard()
-
-    expect(screen.getByText('User')).toBeInTheDocument()
-  })
-})
+    renderWithProviders(<Dashboard />);
+    await waitFor(() => expect(screen.getByText(/no tasks yet/i)).toBeInTheDocument());
+  });
+});
