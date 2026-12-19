@@ -67,3 +67,16 @@ describe("Dashboard", () => {
     await waitFor(() => expect(screen.getByText(/no tasks yet/i)).toBeInTheDocument());
   });
 });
+
+describe("Dashboard: backend errors", () => {
+  it("shows an error when the stats cannot be loaded", async () => {
+    localStorage.setItem("token", makeToken({ sub: "1" }));
+    global.fetch = vi.fn((url) => {
+      if (url.endsWith("/users/me")) return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+      return Promise.reject(new TypeError("Failed to fetch"));
+    });
+    renderWithProviders(<Dashboard />);
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/cannot reach the server/i));
+    expect(screen.queryByText(/no tasks yet/i)).not.toBeInTheDocument();
+  });
+});

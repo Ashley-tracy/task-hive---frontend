@@ -8,6 +8,7 @@ export function Dashboard() {
   const [stats, setStats] = useState({ total: 0, active: 0, completed: 0 });
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     Promise.all([tasksApi.stats(), tasksApi.list()])
@@ -15,7 +16,7 @@ export function Dashboard() {
         setStats(s);
         setTasks(list.slice(0, 5));
       })
-      .catch((err) => console.error(err))
+      .catch((err) => setError(err.message || "Failed to load your dashboard"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -25,6 +26,15 @@ export function Dashboard() {
         <h1 className="text-2xl font-bold text-text">Dashboard</h1>
         <p className="text-sm text-muted">Your task overview</p>
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+        >
+          {error}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
@@ -50,7 +60,7 @@ export function Dashboard() {
         </div>
         {loading ? (
           <p className="text-sm text-muted">Loading...</p>
-        ) : tasks.length === 0 ? (
+        ) : tasks.length === 0 && !error ? (
           <p className="text-sm text-muted">No tasks yet. Create your first task.</p>
         ) : (
           <ul className="space-y-2">

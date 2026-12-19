@@ -1,14 +1,29 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { api } from "../api/client";
+import { api, AUTH_EXPIRED_EVENT } from "../api/client";
 
 const AuthContext = createContext(null);
 
+// JWTs are base64url encoded ("-" and "_" instead of "+" and "/", no padding),
+// which atob() cannot read directly.
 function decodeToken(token) {
   try {
-    const payload = JSON.parse(atob(token.split(".")[1]));
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null; // expired
     return { id: parseInt(payload.sub), name: "User", email: "" };
   } catch {
     return null;
+  }
+}
+
+// Ask the server who the token belongs to. If the server rejects the token (401) the
+// session is over; if /users/me is merely unavailable, fall back to the token's contents.
+async function loadUser(token) {
+  try {
+    return await api("/users/me");
+  } catch (err) {
+    if (err.status === 401) return null;
+    return decodeToken(token);
   }
 }
 
@@ -22,28 +37,38 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
-    // Try /users/me first, fall back to decoded JWT
-    api("/users/me")
-      .then(setUser)
-      .catch(() => {
-        const fallback = decodeToken(token);
-        if (fallback) setUser(fallback);
-        else {
-          localStorage.removeItem("token");
-          setUser(null);
-        }
+    let cancelled = false;
+    loadUser(token)
+      .then((u) => {
+        if (cancelled) return;
+        if (u) setUser(u);
+        else localStorage.removeItem("token");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const login = (token) => {
+  // Any API call that gets a 401 with a token ends the session.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+  }, []);
+
+  // Resolves once the user is loaded, so callers can navigate afterwards without
+  // being bounced back to /login by the route guard.
+  const login = async (token) => {
     localStorage.setItem("token", token);
-    api("/users/me")
-      .then(setUser)
-      .catch(() => {
-        const fallback = decodeToken(token);
-        if (fallback) setUser(fallback);
-      });
+    const u = await loadUser(token);
+    if (!u) {
+      localStorage.removeItem("token");
+      throw new Error("Could not sign you in. Please try again.");
+    }
+    setUser(u);
   };
 
   const logout = () => {

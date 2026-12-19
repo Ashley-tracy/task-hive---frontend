@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 coverage
 coverage
+
+# Local environment files (copy .env.example to .env)
+.env
+.env.*
+!.env.example

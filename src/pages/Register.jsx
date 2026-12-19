@@ -21,7 +21,7 @@ export function Register() {
     setLoading(true);
     try {
       const res = await authApi.register(name, email, password);
-      login(res.access_token);
+      await login(res.access_token);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Registration failed");
@@ -34,7 +34,7 @@ export function Register() {
     <div className="min-h-screen flex items-center justify-center bg-bg px-4">
       <Card className="w-full max-w-md">
         <h1 className="text-2xl font-bold text-text mb-1">Create an account</h1>
-        <p className="text-sm text-muted mb-6">Start organizing your tasks with Tasky</p>
+        <p className="text-sm text-muted mb-6">Start organizing your tasks with TaskHive</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

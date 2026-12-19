@@ -9,9 +9,9 @@ describe("Sidebar", () => {
     global.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) }));
   });
 
-  it("renders Tasky logo and nav links", () => {
+  it("renders TaskHive logo and nav links", () => {
     renderWithProviders(<Sidebar />);
-    expect(screen.getByText("Tasky")).toBeInTheDocument();
+    expect(screen.getByText("TaskHive")).toBeInTheDocument();
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Tasks")).toBeInTheDocument();
   });
