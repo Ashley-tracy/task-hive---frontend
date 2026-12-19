@@ -14,15 +14,17 @@ export function Tasks() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
+  const [listError, setListError] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function load() {
     setLoading(true);
+    setListError("");
     try {
       const list = await tasksApi.list(filters);
       setTasks(list);
     } catch (err) {
-      console.error(err);
+      setListError(err.message || "Failed to load tasks");
     } finally {
       setLoading(false);
     }
@@ -83,7 +85,7 @@ export function Tasks() {
       await tasksApi.remove(id);
       load();
     } catch (err) {
-      setError(err.message || "Failed to delete task");
+      setListError(err.message || "Failed to delete task");
     }
   }
 
@@ -128,9 +130,21 @@ export function Tasks() {
           </select>
         </div>
 
+        {listError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+          >
+            <span>{listError}</span>
+            <Button type="button" variant="ghost" onClick={load}>
+              Retry
+            </Button>
+          </div>
+        )}
+
         {loading ? (
           <p className="text-sm text-muted">Loading...</p>
-        ) : tasks.length === 0 ? (
+        ) : tasks.length === 0 && !listError ? (
           <p className="text-sm text-muted">No tasks found. Create one to get started.</p>
         ) : (
           <ul className="space-y-2">

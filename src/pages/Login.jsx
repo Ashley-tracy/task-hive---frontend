@@ -7,6 +7,8 @@ import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { PasswordField } from "../components/ui/PasswordField";
 
+const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+
 export function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +23,7 @@ export function Login() {
     setLoading(true);
     try {
       const res = await authApi.login(email, password);
-      login(res.access_token);
+      await login(res.access_token);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Login failed");
@@ -35,7 +37,7 @@ export function Login() {
     setLoading(true);
     try {
       const res = await authApi.google(credentialResponse.credential);
-      login(res.access_token);
+      await login(res.access_token);
       navigate("/dashboard");
     } catch (err) {
       setError(err.message || "Google sign-in failed");
@@ -48,7 +50,7 @@ export function Login() {
     <div className="min-h-screen flex items-center justify-center bg-bg px-4">
       <Card className="w-full max-w-md">
         <h1 className="text-2xl font-bold text-text mb-1">Welcome back</h1>
-        <p className="text-sm text-muted mb-6">Sign in to your Tasky account</p>
+        <p className="text-sm text-muted mb-6">Sign in to your TaskHive account</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -83,18 +85,22 @@ export function Login() {
           </Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3">
-          <div className="flex-1 h-px bg-border" />
-          <span className="text-xs text-muted">or continue with</span>
-          <div className="flex-1 h-px bg-border" />
-        </div>
+        {GOOGLE_ENABLED && (
+          <>
+            <div className="my-5 flex items-center gap-3">
+              <div className="flex-1 h-px bg-border" />
+              <span className="text-xs text-muted">or continue with</span>
+              <div className="flex-1 h-px bg-border" />
+            </div>
 
-        <div className="flex justify-center">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => setError("Google sign-in failed")}
-          />
-        </div>
+            <div className="flex justify-center">
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={() => setError("Google sign-in failed")}
+              />
+            </div>
+          </>
+        )}
 
         <p className="text-sm text-muted text-center mt-6">
           Don't have an account?{" "}

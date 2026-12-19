@@ -12,7 +12,7 @@ export function Sidebar() {
   return (
     <aside className="w-56 bg-surface border-r border-border h-screen flex flex-col">
       <div className="p-5 border-b border-border">
-        <h1 className="text-lg font-bold text-primary">Tasky</h1>
+        <h1 className="text-lg font-bold text-primary">TaskHive</h1>
       </div>
       <nav className="flex-1 p-3 space-y-1">
         {links.map(({ to, label }) => (

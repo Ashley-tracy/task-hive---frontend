@@ -181,3 +181,17 @@ describe("Tasks page", () => {
     await waitFor(() => expect(screen.getByText(/no tasks found/i)).toBeInTheDocument());
   });
 });
+
+describe("Tasks: backend errors", () => {
+  it("shows the error and a retry button instead of 'No tasks found' when loading fails", async () => {
+    localStorage.setItem("token", `h.${btoa(JSON.stringify({ sub: "1" }))}.s`);
+    global.fetch = vi.fn((url) => {
+      if (url.endsWith("/users/me")) return Promise.resolve({ ok: false, status: 404, json: async () => ({ detail: "no" }) });
+      return Promise.reject(new TypeError("Failed to fetch"));
+    });
+    renderWithProviders(<Tasks />);
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/cannot reach the server/i));
+    expect(screen.queryByText(/no tasks found/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
+  });
+});

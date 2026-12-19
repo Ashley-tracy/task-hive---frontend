@@ -11,8 +11,8 @@ describe("AppLayout", () => {
 
   it("renders Sidebar, Header, and main content area", () => {
     renderWithProviders(<AppLayout />);
-    // Sidebar contains "Tasky" logo and nav links
-    expect(screen.getByText("Tasky")).toBeInTheDocument();
+    // Sidebar contains "TaskHive" logo and nav links
+    expect(screen.getByText("TaskHive")).toBeInTheDocument();
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Tasks")).toBeInTheDocument();
     // Header contains "Welcome back"
